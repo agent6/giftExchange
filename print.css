@@ -1,0 +1,60 @@
+body {
+  padding: 0;
+  background: #ffffff;
+}
+
+.app-shell {
+  margin: 0;
+  max-width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  background: #ffffff;
+  border: none;
+}
+
+.app-header,
+.layout-grid,
+#status,
+#generateBtn,
+#copyBtn,
+#printBtn {
+  display: none !important;
+}
+
+#printSlipsContainer {
+  display: block;
+  padding: 14px 18px 18px;
+}
+
+/* One slip per line */
+.print-slip {
+  width: 100%;
+  margin: 0 0 10px 0;
+  padding: 18px 20px;
+}
+
+/* Make the assignment line larger and keep it on one line */
+.print-slip .slip-line {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 16px; /* base */
+  line-height: 1.3;
+  margin-right: 28px;
+}
+
+.print-slip .slip-name,
+.print-slip .slip-target {
+  font-size: 18px;
+}
+
+/* Make captions readable at print */
+.print-slip .slip-caption {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.print-slip .slip-label {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
