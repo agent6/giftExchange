@@ -371,16 +371,20 @@ body.dark .select-row select {
   background: radial-gradient(circle at top left, rgba(37,99,235,0.09), transparent),
               var(--bg-elevated-soft);
   border: 1px solid var(--border-subtle);
-  max-height: 260px;
-  overflow-y: auto;
-  scroll-behavior: smooth;
+  /* No internal scroll; grow with content */
+  max-height: none;
+  overflow-y: visible;
+  overflow-x: hidden;
 }
 
 .result-row {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* Fixed column sizes so all rows align perfectly */
+  --col-giver: fit-content(140px);
+  --col-btn: fit-content(84px);
+  grid-template-columns: var(--col-giver) max-content minmax(0,1fr) var(--col-btn);
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 5px 6px;
   border-radius: 10px;
   background: rgba(255,255,255,0.8);
@@ -405,21 +409,54 @@ body.dark .result-row {
 
 .result-row span.name {
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.result-row span.name:first-child {
-  text-align: left;
-}
-
-.result-row span.name:last-child {
-  text-align: right;
-}
+.result-row span.name:first-child { text-align: left; }
+.result-row span.name:last-child { text-align: left; min-width: 0; }
 
 .result-row span.arrow {
   font-size: 0.78rem;
   color: var(--muted);
-  text-align: center;
+  text-align: left;
+  justify-self: start;
 }
+
+/* Masking for hidden giver names */
+/* Uniform placeholder so length isn't revealed */
+.name.masked {
+  position: relative;
+  display: inline-block;
+  width: var(--receiver-placeholder, 6.2em); /* constant width so length is hidden */
+  text-indent: -9999px; /* hide text without affecting layout */
+  white-space: nowrap;
+}
+.name.masked::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 0.95em;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(148,163,253,0.35);
+}
+
+@media (max-width: 520px) {
+  .result-row {
+    --col-giver: 112px;
+    --col-arrow: 72px;
+    --col-btn: 72px;
+    gap: 10px;
+  }
+  .name.masked { --receiver-placeholder: 5.6em; }
+}
+
+/* Align per-row reveal button to the far right */
+.reveal-btn { justify-self: end; width: auto; box-sizing: border-box; }
 
 .status-line {
   font-size: 0.7rem;
@@ -505,4 +542,3 @@ body.dark .result-row {
   font-weight: 600;
   font-size: 11px;
 }
-

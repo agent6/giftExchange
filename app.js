@@ -22,6 +22,7 @@ const copyBtn = document.getElementById('copyBtn');
 const printBtn = document.getElementById('printBtn');
 const resultsEl = document.getElementById('results');
 const statusEl = document.getElementById('status');
+const toggleAllBtn = document.getElementById('toggleAllBtn');
 
 const themeToggle = document.getElementById('themeToggle');
 
@@ -105,6 +106,7 @@ function removeName(name) {
   lastAssignments = null;
   resultsEl.innerHTML = '<div class="label-soft">Assignments will appear here once you generate again.</div>';
   updateStatus('warn', 'Participant list changed. Generate a fresh set of assignments.');
+  if (toggleAllBtn) toggleAllBtn.style.display = 'none';
 }
 
 function rebuildRestrictionSelects() {
@@ -378,6 +380,7 @@ generateBtn.addEventListener('click', () => {
     updateStatus('error', 'No valid assignments found. Try removing or relaxing some restrictions.');
     resultsEl.innerHTML = '<div class="label-soft">Your current rules block all solutions. Adjust & try again.</div>';
     lastAssignments = null;
+    if (toggleAllBtn) toggleAllBtn.style.display = 'none';
     return;
   }
 
@@ -395,8 +398,42 @@ generateBtn.addEventListener('click', () => {
       <span class="arrow">gives to</span>
       <span class="name">${escapeHtml(receiver)}</span>
     `;
+
+    // Mask the receiver name initially (right side)
+    const nameSpans = row.querySelectorAll('span.name');
+    const receiverSpan = nameSpans[1];
+    receiverSpan.classList.add('receiver', 'masked');
+
+    // Add per-row reveal/hide control at far right
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-ghost-sm reveal-btn';
+    btn.textContent = 'Reveal';
+    btn.addEventListener('click', () => {
+      const isMasked = receiverSpan.classList.contains('masked');
+      if (isMasked) {
+        receiverSpan.classList.remove('masked');
+        btn.textContent = 'Hide';
+      } else {
+        receiverSpan.classList.add('masked');
+        btn.textContent = 'Reveal';
+      }
+      // Update the global toggle label based on aggregate state
+      const anyMasked = resultsEl.querySelector('.name.receiver.masked, .name.masked');
+      const labelEl = toggleAllBtn?.querySelector('.toggle-all-label');
+      if (labelEl) labelEl.textContent = anyMasked ? 'Show all' : 'Hide all';
+    });
+    row.appendChild(btn);
+
     resultsEl.appendChild(row);
   });
+
+  // Show the global reveal/hide control (defaults to Show all)
+  if (toggleAllBtn) {
+    toggleAllBtn.style.display = 'inline-flex';
+    const labelEl = toggleAllBtn.querySelector('.toggle-all-label');
+    if (labelEl) labelEl.textContent = 'Show all';
+  }
 
   updateStatus('none', `Generated a valid set for ${count} participants. All restrictions respected.`);
 });
@@ -415,4 +452,33 @@ copyBtn.addEventListener('click', () => {
   }).catch(() => {
     updateStatus('warn', 'Clipboard blocked. You can manually select & copy the list instead.');
   });
+});
+
+// Global show/hide all control
+toggleAllBtn?.addEventListener('click', () => {
+  if (!resultsEl) return;
+  const receiverSpans = resultsEl.querySelectorAll('.result-row .name.receiver');
+  if (!receiverSpans.length) return;
+
+  // If any are masked, reveal all; otherwise mask all
+  const anyMasked = Array.from(receiverSpans).some(s => s.classList.contains('masked'));
+  const reveal = anyMasked;
+
+  receiverSpans.forEach(s => {
+    if (reveal) {
+      s.classList.remove('masked');
+    } else {
+      s.classList.add('masked');
+    }
+  });
+
+  // Sync per-row button labels
+  const rowButtons = resultsEl.querySelectorAll('.result-row .reveal-btn');
+  rowButtons.forEach(btn => {
+    btn.textContent = reveal ? 'Hide' : 'Reveal';
+  });
+
+  // Update global toggle label
+  const labelEl = toggleAllBtn.querySelector('.toggle-all-label');
+  if (labelEl) labelEl.textContent = reveal ? 'Hide all' : 'Show all';
 });
